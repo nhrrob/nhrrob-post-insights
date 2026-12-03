@@ -2,6 +2,13 @@
 
 What was done and what is left open, one section per day, newest first.
 
+## 2026-12-04
+
+- WordPress.org approved the plugin. Released 0.6.2 as its first version there: `/prerelease-check` passed on staging, then the `v0.6.2` tag push deployed trunk, `tags/0.6.2` and the listing's assets, and made the GitHub release. The listing shows the banner, icon, screenshots and FAQ; WordPress.org holds a new version for 6 hours before sites get it.
+- `trunk` brought up to `main`.
+- The readme's description now starts with the GitHub and Slack links (#44, PR #45). Released through `trunk` only: the asset and readme action updated `readme.txt` in SVN's `trunk/` and `tags/0.6.2/`, no new version, and the listing showed both links within minutes. `trunk` is one commit ahead of `main` until #45 is merged.
+- The 0.5.2 with two tables that was in review never reached WordPress.org, so no site there needs the move to one table.
+
 ## 2026-11-30
 
 - Plugin Check warned that `$select` reached `$wpdb->query()` unescaped in `Installer::migrate()`. It was one of two fixed strings, never input; each `INSERT … SELECT` is now written out whole. The rows moved from the 0.5 tables are the same before and after.
