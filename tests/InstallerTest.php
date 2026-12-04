@@ -6,7 +6,8 @@ use PHPUnit\Framework\TestCase;
 use WP_Mock;
 
 /**
- * The layout version is kept only when the table was created.
+ * The layout version is kept only when the table was created and the old
+ * tables were copied into it.
  */
 class InstallerTest extends TestCase {
 
@@ -21,7 +22,9 @@ class InstallerTest extends TestCase {
 		WP_Mock::setUp();
 		$GLOBALS['wpdb'] = new class() {
 			public $prefix = 'wp_';
-			public $tables = [];
+			public $tables  = [];
+			public $queries = [];
+			public $fail    = false;
 			public function get_charset_collate() {
 				return '';
 			}
@@ -29,10 +32,15 @@ class InstallerTest extends TestCase {
 				return $text;
 			}
 			public function prepare( $query, ...$args ) {
-				return $args[0];
+				return vsprintf( str_replace( '%i', '%s', $query ), $args );
 			}
-			public function get_var( $table ) {
+			public function get_var( $query ) {
+				$table = str_replace( 'SHOW TABLES LIKE ', '', $query );
 				return in_array( $table, $this->tables, true ) ? $table : null;
+			}
+			public function query( $query ) {
+				$this->queries[] = $query;
+				return $this->fail ? false : 0;
 			}
 		};
 		WP_Mock::userFunction( 'dbDelta' );
@@ -64,5 +72,30 @@ class InstallerTest extends TestCase {
 		Installer::install();
 
 		$this->assertSame( [ [ Installer::OPTION, Installer::DB_VERSION, true ] ], $this->saved );
+	}
+
+	public function test_old_tables_are_copied_and_dropped() {
+		$GLOBALS['wpdb']->tables = [ 'wp_nhrrob_post_insights', 'wp_nhrrob_post_insights_daily', 'wp_nhrrob_post_insights_referrers' ];
+
+		Installer::install();
+
+		$queries = $GLOBALS['wpdb']->queries;
+		$this->assertCount( 4, $queries );
+		$this->assertStringContainsString( 'FROM wp_nhrrob_post_insights_daily', $queries[0] );
+		$this->assertSame( 'DROP TABLE wp_nhrrob_post_insights_daily', $queries[1] );
+		$this->assertStringContainsString( 'FROM wp_nhrrob_post_insights_referrers', $queries[2] );
+		$this->assertSame( 'DROP TABLE wp_nhrrob_post_insights_referrers', $queries[3] );
+		$this->assertSame( [ [ Installer::OPTION, Installer::DB_VERSION, true ] ], $this->saved );
+	}
+
+	public function test_a_failed_copy_keeps_the_old_table_and_no_version() {
+		$GLOBALS['wpdb']->tables = [ 'wp_nhrrob_post_insights', 'wp_nhrrob_post_insights_daily' ];
+		$GLOBALS['wpdb']->fail   = true;
+
+		Installer::install();
+
+		$this->assertCount( 1, $GLOBALS['wpdb']->queries );
+		$this->assertStringStartsWith( 'INSERT', $GLOBALS['wpdb']->queries[0] );
+		$this->assertSame( [], $this->saved );
 	}
 }

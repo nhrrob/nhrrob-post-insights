@@ -96,8 +96,13 @@ class Installer {
 			return;
 		}
 
-		self::migrate( $wpdb->prefix . 'nhrrob_post_insights_daily', self::POST );
-		self::migrate( $wpdb->prefix . 'nhrrob_post_insights_referrers', self::HOST );
+		$daily     = self::migrate( $wpdb->prefix . 'nhrrob_post_insights_daily', self::POST );
+		$referrers = self::migrate( $wpdb->prefix . 'nhrrob_post_insights_referrers', self::HOST );
+
+		// A failed copy is tried again too. Rows counted in the meantime win over the old ones of that day.
+		if ( ! $daily || ! $referrers ) {
+			return;
+		}
 
 		// Autoloaded: it is read on every request.
 		update_option( self::OPTION, self::DB_VERSION, true );
@@ -121,14 +126,14 @@ class Installer {
 	 *
 	 * @param string $old  Old table.
 	 * @param string $kind The rows' kind: POST for the daily table, HOST for the referrers table.
-	 * @return void
+	 * @return bool False when the rows could not be copied.
 	 */
 	private static function migrate( $old, $kind ) {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- moving the plugin's own rows once.
 		if ( ! self::exists( $old ) ) {
-			return;
+			return true;
 		}
 
 		// Each query is written out whole, so no SQL is passed around in a variable.
@@ -138,9 +143,13 @@ class Installer {
 			$copied = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (day, post_id, kind, item, views, seconds) SELECT day, post_id, %s, host, views, 0 FROM %i', self::table(), $kind, $old ) );
 		}
 
-		if ( false !== $copied ) {
-			$wpdb->query( $wpdb->prepare( 'DROP TABLE %i', $old ) );
+		if ( false === $copied ) {
+			return false;
 		}
+
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE %i', $old ) );
 		// phpcs:enable
+
+		return true;
 	}
 }
