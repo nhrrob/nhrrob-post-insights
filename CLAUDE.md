@@ -10,7 +10,7 @@ Public repository, version 0.x, on WordPress.org since 0.6.2 (2026-12-03), <http
 
 - **Start from an issue labelled `help wanted`.** Robin adds that label after checking an issue: it is wanted and ready to build. An issue without it is still an idea, often one an AI tool suggested, and may change or be closed, so ask on the issue before starting. Every new issue without `help wanted` gets `needs-triage` on its own (`.github/workflows/triage.yml`).
 - **Pull requests go into `dev`.** A release takes `dev` into `main`, the default branch, which is tagged.
-- **Reviews:** how a pull request is reviewed, step by step: `.ai/skills/review_pr.md`. Robin merges.
+- **Reviews:** with the shared `review-pr` skill; this repo's branch, blockers and commands are under "Reviews" below. Robin merges.
 - **Issues close at release, not at the merge.** On the merge into `dev`, each issue the pull request closes ("Closes #N") stays open and gets `merged-to-dev` in place of `help wanted` and `needs-triage`, on its own (`.github/workflows/merged-to-dev.yml`). When something can only be checked on a live site, the issue also gets an "After release" checklist. The release closes it ("Releases", step 4).
 
 ## Rules that are specific to this plugin
@@ -116,3 +116,13 @@ What this plugin adds to the skill's gate:
 - When `admin/src` changed: Tools → Post Insights in light and dark, with no console errors.
 
 The blog (`nhrrob/nazmulrobin_blog`) requires the plugin by these tags with Composer, so a release reaches it in Dependabot's next pull request.
+
+## Reviews
+
+A pull request is reviewed with the shared `review-pr` skill from the `nhrrob` Claude Code marketplace (`nhrrob/.github`, turned on in `.claude/settings.json`). Robin merges. What this repo adds:
+
+- **Branch:** pull requests go into `dev`. Merging into `dev` leaves the issue open until the release.
+- **Blockers:** anything a visitor could be identified by (cookies, storage, IP, user agent, a full referrer), an outside request, the two open tracking routes (`POST /view` and `/time`), the gate on `GET /stats` and `/posts` (`Rest::can_view()`), `Installer` (creating, migrating or dropping a table), `uninstall.php`, and anything that runs on every request.
+- **Commands:** `npm run lint:js`, `npm run build`, `composer phpcs` and `composer test:unit`.
+- **A "no"** is recorded in `.ai/PRD.md` and `docs/DECISIONS.md`.
+- Look for anything that could store data about a visitor or lose counted views.
