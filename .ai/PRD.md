@@ -35,7 +35,7 @@ Show a site owner how many readers each post gets, where they come from and how 
 
 ## Left out on purpose
 
-- **Unique visitors.** Telling two views apart needs something that identifies the visitor for a day, a hash of the address at least. Left until there is a way that keeps rule 1 of `CLAUDE.md`; #4 decides (see below).
+- **Unique visitors.** Not counted (#4, closed 2026-12-17). Telling two views apart needs something worked out from the visitor's address, even a hash kept for one day, and rule 1 of `CLAUDE.md` is that nothing identifies a visitor. Views and time on the post only.
 - **A settings screen.** Nothing needs a setting yet.
 - **Protection against a script inflating a counter.** The open routes only add to counters of public posts. A rate limit would need an identifier per visitor.
 - **Deleting old rows.** One row per post per day stays small for years.
@@ -52,4 +52,3 @@ Not planned in a version yet. Each of these is free in other WordPress plugins t
 - **Campaign links**: views by `utm_source` and `utm_campaign`, read from the address in the browser (free in SlimStat, WP Statistics).
 - **Devices**: phone, tablet or desktop from the screen width in the browser, never the user agent (free in Independent Analytics, Burst).
 - **Countries** only if it can be done on the site without a GeoIP download (rule 2). Free in Independent Analytics, Burst and others.
-- **Readers, not only views**: free in Koko, Independent Analytics, Burst, WP Statistics and SlimStat. Decided on #4: a daily salted hash.

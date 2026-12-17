@@ -4,6 +4,7 @@ What was done and what is left open, one section per day, newest first.
 
 ## 2026-12-17
 
+- Closed #4: no count of separate readers, views and time only. `.ai/PRD.md` no longer lists it as decided for a daily salted hash.
 - `.ai/skills/review_pr.md` gave way to the shared `review-pr` skill in `nhrrob/.github`; this plugin's branch, blockers and commands are under "Reviews" in `CLAUDE.md`.
 - 0.6.4 was tagged before `prerelease-check` ran on nhrrob-staging.test; it was run after the release and passed. The release steps now come from the shared `plugin-release` skill (`nhrrob/.github`), which has that check in its gate, and `CLAUDE.md` keeps this plugin's own Release gate.
 - Moved to NHR Secure's flow (#52): pull requests into `dev`, the `merged-to-dev` label and workflow, CI on pull requests into `dev`, and the release steps in `CLAUDE.md` now go through `dev` and end by closing the released issues. Took in #43's status update: the plugin is on WordPress.org since 0.6.2.
