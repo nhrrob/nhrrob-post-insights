@@ -48,6 +48,7 @@ docs/wporg/        icon.html and banner.html, the sources of the WordPress.org i
 .wordpress-org/    WordPress.org listing: icon, banners, screenshot-1 to 5 (captioned in readme.txt's == Screenshots ==); not shipped
 admin/build/       compiled output (committed, ships)
 tests/             PHPUnit + WP_Mock
+.claude/settings.json      turns on the shared `nhrrob` Claude Code marketplace (`nhrrob/.github`) and its release skill; not shipped
 .github/workflows/php.yml   PHPCS, then per PHP version: syntax, unit tests, smoke test
 .github/workflows/plugin-check.yml  WordPress.org's Plugin Check on the zip's files, on every pull request
 .github/workflows/triage.yml       a new issue without `help wanted` gets `needs-triage`
@@ -103,11 +104,15 @@ After a change to `admin/src`, run the lint and the build and commit `admin/buil
 
 ## Releases
 
-Releases are made by hand, as in Secure; nothing is tagged on a version change.
+A release follows the shared `plugin-release` skill from the `nhrrob` Claude Code marketplace (`nhrrob/.github`), turned on in `.claude/settings.json`: the release gate, the version on `dev`, a "Release x.y.z" pull request from `dev` into `main`, the tag `v<version>` (its push deploys to WordPress.org and makes the GitHub release), `trunk` and `dev` brought up to `main`, and the `merged-to-dev` issues closed. Nothing is tagged on a version change. To change only the readme or the listing's images between releases, push to `trunk`; that workflow stops when any other file changed.
 
-1. On `dev`: raise `Version` in the header (and the class constant), `Stable tag` and `package.json`'s `version`, and add a `= x.y.z =` section under `== Changelog ==` in `readme.txt`. Its lines and Props come from the open `merged-to-dev` issues and their pull requests. Open a pull request from `dev` into `main` titled "Release x.y.z", and merge it once CI is green.
-2. Tag `main` and push the tag: `git tag v<version> && git push origin v<version>`. The tag push runs `deploy-on-pushing-a-new-tag.yml`, which sends the version to WordPress.org with the `SVN_USERNAME` and `SVN_PASSWORD` secrets and, in a separate job, makes the GitHub release with that version's changelog from `readme.txt`; don't make one by hand.
-3. Bring `trunk` and `dev` up to `main`. To change only the readme or the listing's images between releases, push to `trunk`.
-4. Close the released issues: `gh issue list --label merged-to-dev --state open`. For each, run its "After release" checklist, if it has one, on a live site with the new version, then close it with "Released in x.y.z." and remove the label. An issue whose check fails stays open with a comment saying what failed.
+### Release gate
+
+What this plugin adds to the skill's gate:
+
+- `~/Sites/nhrrob-staging/bin/prerelease-check nhrrob-post-insights` passes, with Tools → Post Insights among the screens it opens.
+- When `Installer` or `DB_VERSION` changed: on nhrrob-dev.test, the copy from the 0.5 tables, both a working copy and a failing one that is tried again, and `uninstall.php` dropping the table and option.
+- When `assets/tracker.js` or `Rest` changed: a visitor's page view and time are counted, and `GET /stats` answers 401 to a visitor and 200 to an administrator.
+- When `admin/src` changed: Tools → Post Insights in light and dark, with no console errors.
 
 The blog (`nhrrob/nazmulrobin_blog`) requires the plugin by these tags with Composer, so a release reaches it in Dependabot's next pull request.
