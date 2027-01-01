@@ -4,6 +4,8 @@ How many readers each post gets, where they come from and how long they stay, sh
 
 On WordPress.org: https://wordpress.org/plugins/nhrrob-post-insights/
 
+On the blog: [Counting readers without a cookie](https://nazmulrobin.com/blog/counting-readers-without-a-cookie-nhr-post-insights/)
+
 `docs/DECISIONS.md` says why things are built this way, and whether each choice can be undone.
 
 ## Contributing
