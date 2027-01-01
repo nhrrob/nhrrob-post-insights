@@ -10,12 +10,12 @@ Public repository, version 0.x, on WordPress.org since 0.6.2 (2026-12-03), <http
 
 - **Start from an issue labelled `help wanted`.** Robin adds that label after checking an issue: it is wanted and ready to build. An issue without it is still an idea, often one an AI tool suggested, and may change or be closed, so ask on the issue before starting. Every new issue without `help wanted` gets `needs-triage` on its own (`.github/workflows/triage.yml`).
 - **Pull requests go into `dev`.** A release takes `dev` into `main`, the default branch, which is tagged.
-- **Reviews:** how a pull request is reviewed, step by step: `.ai/skills/review_pr.md`. Robin merges.
+- **Reviews:** with the shared `review-pr` skill; this repo's branch, blockers and commands are under "Reviews" below. Robin merges.
 - **Issues close at release, not at the merge.** On the merge into `dev`, each issue the pull request closes ("Closes #N") stays open and gets `merged-to-dev` in place of `help wanted` and `needs-triage`, on its own (`.github/workflows/merged-to-dev.yml`). When something can only be checked on a live site, the issue also gets an "After release" checklist. The release closes it ("Releases", step 4).
 
 ## Rules that are specific to this plugin
 
-1. **Nothing identifies a visitor.** No cookie, nothing in the browser's storage, no IP address, no user agent and no full referrer address is stored. A referrer is reduced to its host by `Visit::host()` before it reaches the database.
+1. **Nothing identifies a visitor.** No cookie, nothing in the browser's storage, no IP address, no user agent and no full referrer address is stored. A referrer is reduced to its host by `Visit::host()` before it reaches the database, and of a tagged link only `utm_source` is kept.
 2. **Nothing leaves the site.** The plugin makes no outside request, on the front end or in the dashboard.
 3. **The two tracking routes are open to everyone**, because a visitor has no nonce that survives a page cache. All they can do is add to a counter of a published, public post, and they answer `204` whatever happened. Keep it that way: no route that is open may read anything or write anything else.
 4. **Counting happens in the browser**, in `assets/tracker.js`, so it works behind a page cache. PHP never counts a view while building a page.
@@ -48,6 +48,7 @@ docs/wporg/        icon.html and banner.html, the sources of the WordPress.org i
 .wordpress-org/    WordPress.org listing: icon, banners, screenshot-1 to 5 (captioned in readme.txt's == Screenshots ==); not shipped
 admin/build/       compiled output (committed, ships)
 tests/             PHPUnit + WP_Mock
+.claude/settings.json      turns on the shared `nhrrob` Claude Code marketplace (`nhrrob/.github`) and its release skill; not shipped
 .github/workflows/php.yml   PHPCS, then per PHP version: syntax, unit tests, smoke test
 .github/workflows/plugin-check.yml  WordPress.org's Plugin Check on the zip's files, on every pull request
 .github/workflows/triage.yml       a new issue without `help wanted` gets `needs-triage`
@@ -70,7 +71,7 @@ A day is the site's own date (`current_time()`). Average time is `seconds / view
 
 ## REST routes (`nhrrob-post-insights/v1`)
 
-- `POST /view`: `post`, `referrer` → `204`. Counts one view today, and the referring host when it is another site.
+- `POST /view`: `post`, `referrer`, `source` → `204`. Counts one view today, and where it came from: `source` (the address's `utm_source`) when it is usable, else the referring host when it is another site (`Visit::source()`).
 - `POST /time`: `post`, `seconds` → `204`. Adds seconds, at most `Visit::MAX_SECONDS` per request.
 - Filters, on both GET routes: `type` (a public post type that is counted, empty for all), `from` and `to` (Y-m-d; a custom range used only when both are given and in order, ending today at the latest and spanning at most `Filters::MAX_DAYS`, otherwise `days` applies). On `/posts` also `search` (words in the title, at most 100 characters). An unknown value is ignored, never an error. Category, tag and author filters are planned as free (`.ai/PRD.md`).
 - `GET /stats?days=30&post=0`: `days` (each with `day`, `views`, `seconds`, empty days included), `views`, `seconds`, `direct` (views with no referrer: the views less the referred views, never below zero), `read` (posts with a view), `posts` (top 50), `referrers` (top 50), `previous` (the same number of days right before: `views`, `seconds`, `direct`, `read`, and `referrers` as views by host for the hosts listed; null for all time). `days=0` is all time, from the first day with a view. `post` narrows every number to one post; 0 is the whole site.
@@ -103,11 +104,25 @@ After a change to `admin/src`, run the lint and the build and commit `admin/buil
 
 ## Releases
 
-Releases are made by hand, as in Secure; nothing is tagged on a version change.
+A release follows the shared `plugin-release` skill from the `nhrrob` Claude Code marketplace (`nhrrob/.github`), turned on in `.claude/settings.json`: the release gate, the version on `dev`, a "Release x.y.z" pull request from `dev` into `main`, the tag `v<version>` (its push deploys to WordPress.org and makes the GitHub release), `trunk` and `dev` brought up to `main`, and the `merged-to-dev` issues closed. Nothing is tagged on a version change. To change only the readme or the listing's images between releases, push to `trunk`; that workflow stops when any other file changed.
 
-1. On `dev`: raise `Version` in the header (and the class constant), `Stable tag` and `package.json`'s `version`, and add a `= x.y.z =` section under `== Changelog ==` in `readme.txt`. Its lines and Props come from the open `merged-to-dev` issues and their pull requests. Open a pull request from `dev` into `main` titled "Release x.y.z", and merge it once CI is green.
-2. Tag `main` and push the tag: `git tag v<version> && git push origin v<version>`. The tag push runs `deploy-on-pushing-a-new-tag.yml`, which sends the version to WordPress.org with the `SVN_USERNAME` and `SVN_PASSWORD` secrets and, in a separate job, makes the GitHub release with that version's changelog from `readme.txt`; don't make one by hand.
-3. Bring `trunk` and `dev` up to `main`. To change only the readme or the listing's images between releases, push to `trunk`.
-4. Close the released issues: `gh issue list --label merged-to-dev --state open`. For each, run its "After release" checklist, if it has one, on a live site with the new version, then close it with "Released in x.y.z." and remove the label. An issue whose check fails stays open with a comment saying what failed.
+### Release gate
+
+What this plugin adds to the skill's gate:
+
+- `~/Sites/nhrrob-staging/bin/prerelease-check nhrrob-post-insights` passes, with Tools → Post Insights among the screens it opens.
+- When `Installer` or `DB_VERSION` changed: on nhrrob-dev.test, the copy from the 0.5 tables, both a working copy and a failing one that is tried again, and `uninstall.php` dropping the table and option.
+- When `assets/tracker.js` or `Rest` changed: a visitor's page view and time are counted, and `GET /stats` answers 401 to a visitor and 200 to an administrator.
+- When `admin/src` changed: Tools → Post Insights in light and dark, with no console errors.
 
 The blog (`nhrrob/nazmulrobin_blog`) requires the plugin by these tags with Composer, so a release reaches it in Dependabot's next pull request.
+
+## Reviews
+
+A pull request is reviewed with the shared `review-pr` skill from the `nhrrob` Claude Code marketplace (`nhrrob/.github`, turned on in `.claude/settings.json`). Robin merges. What this repo adds:
+
+- **Branch:** pull requests go into `dev`. Merging into `dev` leaves the issue open until the release.
+- **Blockers:** anything a visitor could be identified by (cookies, storage, IP, user agent, a full referrer), an outside request, the two open tracking routes (`POST /view` and `/time`), the gate on `GET /stats` and `/posts` (`Rest::can_view()`), `Installer` (creating, migrating or dropping a table), `uninstall.php`, and anything that runs on every request.
+- **Commands:** `npm run lint:js`, `npm run build`, `composer phpcs` and `composer test:unit`.
+- **A "no"** is recorded in `.ai/PRD.md` and `docs/DECISIONS.md`.
+- Look for anything that could store data about a visitor or lose counted views.

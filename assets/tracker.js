@@ -26,7 +26,10 @@
 		// A tab opened in the background is not a view until it is looked at.
 		if ( ! counted ) {
 			counted = true;
-			send( '/view', { referrer: document.referrer } );
+			send( '/view', {
+				referrer: document.referrer,
+				source: new URLSearchParams( window.location.search ).get( 'utm_source' ) || '',
+			} );
 		}
 	}
 

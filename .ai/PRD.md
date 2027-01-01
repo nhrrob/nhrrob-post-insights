@@ -33,9 +33,13 @@ Show a site owner how many readers each post gets, where they come from and how 
 - The screens rebuilt to a design (#19, option A, `.ai/DESIGN.md`): one accent, four headline numbers on Overview, each with its change against the same number of days before, a chart with a scale, gridlines and hover values that switches to weeks past 90 days and months past two years, most read posts and where readers came from as ranked lists, and the add-on tiles in their own panel.
 - Posts gains a Change column; Referrers gains cards by kind (search, social, other sites, no referrer, told from the host name) and a change per source.
 
+## Version 0.7
+
+- A visit from a link tagged with `utm_source` counts for that source, also when the browser sends no referrer (#66).
+
 ## Left out on purpose
 
-- **Unique visitors.** Telling two views apart needs something that identifies the visitor for a day, a hash of the address at least. Left until there is a way that keeps rule 1 of `CLAUDE.md`; #4 decides (see below).
+- **Unique visitors.** Not counted (#4, closed 2026-12-17). Telling two views apart needs something worked out from the visitor's address, even a hash kept for one day, and rule 1 of `CLAUDE.md` is that nothing identifies a visitor. Views and time on the post only.
 - **A settings screen.** Nothing needs a setting yet.
 - **Protection against a script inflating a counter.** The open routes only add to counters of public posts. A rate limit would need an identifier per visitor.
 - **Deleting old rows.** One row per post per day stays small for years.
@@ -52,4 +56,3 @@ Not planned in a version yet. Each of these is free in other WordPress plugins t
 - **Campaign links**: views by `utm_source` and `utm_campaign`, read from the address in the browser (free in SlimStat, WP Statistics).
 - **Devices**: phone, tablet or desktop from the screen width in the browser, never the user agent (free in Independent Analytics, Burst).
 - **Countries** only if it can be done on the site without a GeoIP download (rule 2). Free in Independent Analytics, Burst and others.
-- **Readers, not only views**: free in Koko, Independent Analytics, Burst, WP Statistics and SlimStat. Decided on #4: a daily salted hash.

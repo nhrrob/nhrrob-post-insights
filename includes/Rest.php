@@ -52,6 +52,10 @@ class Rest {
 						'default'           => '',
 						'sanitize_callback' => 'sanitize_text_field',
 					],
+					'source'   => [
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_text_field',
+					],
 				],
 			]
 		);
@@ -168,7 +172,9 @@ class Rest {
 	 */
 	public function view( $request ) {
 		if ( $this->counts( $request ) ) {
-			Store::add_view( $request['post'], Visit::host( $request['referrer'], (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) );
+			$host = Visit::host( $request['referrer'], (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+
+			Store::add_view( $request['post'], Visit::source( $request['source'], $host ) );
 		}
 
 		// The same answer either way, so a script learns nothing from it.
