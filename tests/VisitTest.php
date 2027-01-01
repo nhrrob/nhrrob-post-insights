@@ -40,6 +40,19 @@ class VisitTest extends TestCase {
 		$this->assertSame( '', Visit::host( '', 'example.com' ) );
 	}
 
+	public function test_a_tagged_link_counts_under_its_source() {
+		$this->assertSame( 'linkedin.com', Visit::source( 'LinkedIn', '' ) );
+		$this->assertSame( 'linkedin.com', Visit::source( 'linkedin', 'lnkd.in' ) );
+		$this->assertSame( 'x.com', Visit::source( 'twitter', 't.co' ) );
+		$this->assertSame( 'newsletter', Visit::source( ' newsletter ', '' ) );
+	}
+
+	public function test_without_a_usable_tag_the_referrer_counts() {
+		$this->assertSame( 't.co', Visit::source( '', 't.co' ) );
+		$this->assertSame( 't.co', Visit::source( '<b>junk</b>', 't.co' ) );
+		$this->assertSame( '', Visit::source( str_repeat( 'a', 51 ), '' ) );
+	}
+
 	public function test_seconds_are_whole_not_negative_and_capped() {
 		$this->assertSame( 42, Visit::seconds( '42' ) );
 		$this->assertSame( 0, Visit::seconds( -5 ) );

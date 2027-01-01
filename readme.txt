@@ -4,7 +4,7 @@ Tags: analytics, post views, statistics, stats, cookieless
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.6.4
+Stable tag: 0.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,10 +30,11 @@ NHR Post Insights counts the views of your posts and pages and shows them in the
 - A view is counted when the page is actually looked at, not when it loads in a background tab.
 - Time is counted only while the tab is in view, up to 30 minutes for one view.
 - Your own views are not counted while you are logged in as someone who can write posts. Crawlers and link previews are left out.
+- A link tagged with `utm_source`, such as `?utm_source=linkedin`, counts for that source, even when the app hides where the visit came from.
 - Posts that are not published, or that have a password, are not counted.
 
 ### What is stored
-One small table holds the numbers: per post and day, the views and the time; per post, day and referring site, the views. Of a referrer only the site's name is kept, never the page. No IP address is stored.
+One small table holds the numbers: per post and day, the views and the time; per post, day and referring site, the views. Of a referrer only the site's name is kept, never the page. Of a tagged link only its `utm_source` is kept. No IP address is stored.
 
 == External services ==
 
@@ -71,6 +72,9 @@ In the plugin's `admin/src` folder. `admin/build` is made from it with `@wordpre
 5. The dark theme.
 
 == Changelog ==
+
+= 0.7.0 =
+* Added: A visit from a link tagged with `utm_source` is counted for that source. Phone apps often hide where a visit came from, so those visits looked direct before
 
 = 0.6.4 =
 * If moving the counts in from the tables of 0.5 and before fails, the plugin keeps those tables and tries again on the next page load, so no views are lost.

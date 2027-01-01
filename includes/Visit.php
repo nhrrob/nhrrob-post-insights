@@ -25,6 +25,19 @@ class Visit {
 	const MAX_SECONDS = 1800;
 
 	/**
+	 * The names people put in `utm_source`, and the site each one means, so a
+	 * tagged visit is counted in the same row as one with a referrer.
+	 */
+	const SOURCES = [
+		'linkedin'  => 'linkedin.com',
+		'facebook'  => 'facebook.com',
+		'instagram' => 'instagram.com',
+		'x'         => 'x.com',
+		'twitter'   => 'x.com',
+		'reddit'    => 'reddit.com',
+	];
+
+	/**
 	 * Whether a user agent is a crawler, a preview fetcher or a script.
 	 *
 	 * @param string $agent User agent.
@@ -57,6 +70,24 @@ class Visit {
 		}
 
 		return $host;
+	}
+
+	/**
+	 * Where a visit came from: the `utm_source` of its address when it has a
+	 * usable one, since an app often sends no referrer, else the referrer.
+	 *
+	 * @param string $source The address's `utm_source`, or empty.
+	 * @param string $host   Referring host, or empty.
+	 * @return string
+	 */
+	public static function source( $source, $host ) {
+		$source = (string) preg_replace( '/^www\./', '', strtolower( trim( (string) $source ) ) );
+
+		if ( isset( self::SOURCES[ $source ] ) ) {
+			return self::SOURCES[ $source ];
+		}
+
+		return preg_match( '/^[a-z0-9][a-z0-9._-]{0,49}$/', $source ) ? $source : $host;
 	}
 
 	/**
