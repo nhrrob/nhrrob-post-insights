@@ -2,6 +2,10 @@
 
 What was done and what is left open, one section per day, newest first.
 
+## 2027-01-02
+
+- 0.7.0: visits from links tagged with `utm_source` (#66). Checked on nhrrob-dev.test: a tag, a tag with a referrer, a referrer only and a junk tag each count once, in the right row.
+
 ## 2026-12-17
 
 - Closed #4: no count of separate readers, views and time only. `.ai/PRD.md` no longer lists it as decided for a daily salted hash.

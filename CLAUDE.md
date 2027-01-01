@@ -15,7 +15,7 @@ Public repository, version 0.x, on WordPress.org since 0.6.2 (2026-12-03), <http
 
 ## Rules that are specific to this plugin
 
-1. **Nothing identifies a visitor.** No cookie, nothing in the browser's storage, no IP address, no user agent and no full referrer address is stored. A referrer is reduced to its host by `Visit::host()` before it reaches the database.
+1. **Nothing identifies a visitor.** No cookie, nothing in the browser's storage, no IP address, no user agent and no full referrer address is stored. A referrer is reduced to its host by `Visit::host()` before it reaches the database, and of a tagged link only `utm_source` is kept.
 2. **Nothing leaves the site.** The plugin makes no outside request, on the front end or in the dashboard.
 3. **The two tracking routes are open to everyone**, because a visitor has no nonce that survives a page cache. All they can do is add to a counter of a published, public post, and they answer `204` whatever happened. Keep it that way: no route that is open may read anything or write anything else.
 4. **Counting happens in the browser**, in `assets/tracker.js`, so it works behind a page cache. PHP never counts a view while building a page.
@@ -71,7 +71,7 @@ A day is the site's own date (`current_time()`). Average time is `seconds / view
 
 ## REST routes (`nhrrob-post-insights/v1`)
 
-- `POST /view`: `post`, `referrer` → `204`. Counts one view today, and the referring host when it is another site.
+- `POST /view`: `post`, `referrer`, `source` → `204`. Counts one view today, and where it came from: `source` (the address's `utm_source`) when it is usable, else the referring host when it is another site (`Visit::source()`).
 - `POST /time`: `post`, `seconds` → `204`. Adds seconds, at most `Visit::MAX_SECONDS` per request.
 - Filters, on both GET routes: `type` (a public post type that is counted, empty for all), `from` and `to` (Y-m-d; a custom range used only when both are given and in order, ending today at the latest and spanning at most `Filters::MAX_DAYS`, otherwise `days` applies). On `/posts` also `search` (words in the title, at most 100 characters). An unknown value is ignored, never an error. Category, tag and author filters are planned as free (`.ai/PRD.md`).
 - `GET /stats?days=30&post=0`: `days` (each with `day`, `views`, `seconds`, empty days included), `views`, `seconds`, `direct` (views with no referrer: the views less the referred views, never below zero), `read` (posts with a view), `posts` (top 50), `referrers` (top 50), `previous` (the same number of days right before: `views`, `seconds`, `direct`, `read`, and `referrers` as views by host for the hosts listed; null for all time). `days=0` is all time, from the first day with a view. `post` narrows every number to one post; 0 is the whole site.
