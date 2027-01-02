@@ -13,7 +13,8 @@ How many readers each post gets, where they come from and how long they stay. No
 == Description ==
 
 🚀 [GitHub Repository](https://github.com/nhrrob/nhrrob-post-insights) – Found a bug or have a feature request? Let us know!  
-💬 [Slack Community](https://join.slack.com/t/nhrrob/shared_invite/zt-2m3nyrl1f-eKv7wwJzsiALcg0nY6~e0Q) – Got questions or just want to chat? Come hang out with us on Slack!
+💬 [Slack Community](https://join.slack.com/t/nhrrob/shared_invite/zt-2m3nyrl1f-eKv7wwJzsiALcg0nY6~e0Q) – Got questions or just want to chat? Come hang out with us on Slack!  
+📝 [Counting readers without a cookie](https://nazmulrobin.com/blog/counting-readers-without-a-cookie-nhr-post-insights/) – how the plugin counts, on my own blog.
 
 NHR Post Insights counts the views of your posts and pages and shows them in the dashboard. It sets no cookie, stores nothing in the visitor's browser and sends nothing to another service.
 
